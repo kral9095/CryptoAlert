@@ -5,14 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>CryptoAlert | هشدار ارز دیجیتال</title>
+<title>CryptoAlert</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#f1f5f9;font-family:Tahoma,Arial,sans-serif;padding:16px}
+body{margin:0;background:#101827;color:#f1f5f9;font-family:Tahoma,Arial;padding:16px}
 header{text-align:center;padding:20px 0}
 h1{color:#38bdf8;margin:5px}
 .sub{color:#94a3b8;font-size:13px}
-.status{background:#1e293b;padding:13px;border-radius:12px;margin:15px 0;text-align:center}
+.status{background:#1e293b;padding:13px;border-radius:12px;margin:15px 0;text-align:center;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:15px}
 .symbol{font-size:19px;font-weight:bold;color:#38bdf8}
@@ -23,10 +23,8 @@ h1{color:#38bdf8;margin:5px}
 label{display:block;color:#cbd5e1;font-size:12px;margin:12px 0 5px}
 input{width:100%;padding:11px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:white;font-size:15px}
 button{border:0;border-radius:9px;padding:12px;background:#0284c7;color:white;font-weight:bold;cursor:pointer}
-button:active{opacity:.8}
-.save{width:100%;margin-top:12px}
 .mainbtn{width:100%;margin:10px 0}
-small{color:#94a3b8}
+.save{width:100%;margin-top:12px}
 footer{text-align:center;color:#64748b;font-size:12px;margin:25px 0}
 </style>
 </head>
@@ -37,7 +35,7 @@ footer{text-align:center;color:#64748b;font-size:12px;margin:25px 0}
 <div class="sub">سامانه پایش و هشدار سبد ۷ ارز دیجیتال</div>
 </header>
 
-<div class="status" id="status">در حال دریافت قیمت‌ها...</div>
+<div class="status" id="status">در حال اتصال به CoinGecko...</div>
 
 <button class="mainbtn" onclick="enableNotifications()">
 فعال‌سازی اعلان‌ها
@@ -46,46 +44,30 @@ footer{text-align:center;color:#64748b;font-size:12px;margin:25px 0}
 <div class="grid" id="coins"></div>
 
 <footer>
-قیمت‌ها از بازار Binance دریافت می‌شوند.
-<br>بروزرسانی خودکار هر ۳۰ ثانیه
+منبع قیمت: CoinGecko
+<br>بروزرسانی خودکار هر ۶۰ ثانیه
 </footer>
 
 <script>
-const assets = [
- {symbol:"PUMP", pair:"PUMPUSDT"},
- {symbol:"TAO", pair:"TAOUSDT"},
- {symbol:"DOGE", pair:"DOGEUSDT"},
- {symbol:"FET", pair:"FETUSDT"},
- {symbol:"ALGO", pair:"ALGOUSDT"},
- {symbol:"BTC", pair:"BTCUSDT"},
- {symbol:"ETH", pair:"ETHUSDT"}
+const assets=[
+ {symbol:"PUMP",id:"pump-fun"},
+ {symbol:"TAO",id:"bittensor"},
+ {symbol:"DOGE",id:"dogecoin"},
+ {symbol:"FET",id:"artificial-superintelligence-alliance"},
+ {symbol:"ALGO",id:"algorand"},
+ {symbol:"BTC",id:"bitcoin"},
+ {symbol:"ETH",id:"ethereum"}
 ];
 
-let previousPrices = {};
-let prices = {};
+let previousPrices={};
 
 function getSettings(symbol){
- return JSON.parse(localStorage.getItem("alert_"+symbol) ||
- '{"buy":"","sell":""}');
-}
-
-function saveSettings(symbol){
- const buy = document.getElementById("buy_"+symbol).value;
- const sell = document.getElementById("sell_"+symbol).value;
-
- localStorage.setItem("alert_"+symbol,JSON.stringify({
-  buy:buy,
-  sell:sell
- }));
-
- alert("تنظیمات "+symbol+" ذخیره شد.");
-}
-
-function formatPrice(value){
- if(!Number.isFinite(value)) return "—";
- return value.toLocaleString("en-US",{
-  maximumFractionDigits:8
- });
+ try{
+  return JSON.parse(localStorage.getItem("alert_"+symbol)||
+   '{"buy":"","sell":""}');
+ }catch(e){
+  return {buy:"",sell:""};
+ }
 }
 
 function createCards(){
@@ -100,19 +82,39 @@ function createCards(){
    <div class="price" id="price_${asset.symbol}">در انتظار قیمت...</div>
    <div class="change" id="change_${asset.symbol}">---</div>
 
-   <label>قیمت هشدار خرید (USDT)</label>
+   <label>قیمت هشدار خرید (دلار)</label>
    <input type="number" step="any" id="buy_${asset.symbol}"
-    value="${settings.buy}" placeholder="مثلاً 0.15">
+   value="${settings.buy}" placeholder="قیمت خرید">
 
-   <label>قیمت هشدار فروش (USDT)</label>
+   <label>قیمت هشدار فروش (دلار)</label>
    <input type="number" step="any" id="sell_${asset.symbol}"
-    value="${settings.sell}" placeholder="مثلاً 0.25">
+   value="${settings.sell}" placeholder="قیمت فروش">
 
    <button class="save" onclick="saveSettings('${asset.symbol}')">
    ذخیره محدوده‌ها
    </button>
   </div>`;
  }).join("");
+}
+
+function saveSettings(symbol){
+ const buy=document.getElementById("buy_"+symbol).value.trim();
+ const sell=document.getElementById("sell_"+symbol).value.trim();
+
+ if((buy!=="" && (!Number.isFinite(Number(buy))||Number(buy)<=0))||
+    (sell!=="" && (!Number.isFinite(Number(sell))||Number(sell)<=0))){
+  alert("قیمت واردشده معتبر نیست.");
+  return;
+ }
+
+ localStorage.setItem("alert_"+symbol,JSON.stringify({buy,sell}));
+ alert("محدوده‌های "+symbol+" ذخیره شد.");
+}
+
+function formatPrice(value){
+ return Number(value).toLocaleString("en-US",{
+  maximumFractionDigits:8
+ });
 }
 
 function notify(title,message){
@@ -122,88 +124,9 @@ function notify(title,message){
  }
 }
 
-async function loadPrices(){
- const status=document.getElementById("status");
-
- try{
-  const symbols=assets.map(a=>a.pair);
-  const url="https://api.binance.com/api/v3/ticker/24hr?symbols="+
-   encodeURIComponent(JSON.stringify(symbols));
-
-  const response=await fetch(url);
-
-  if(!response.ok) throw new Error("HTTP "+response.status);
-
-  const data=await response.json();
-
-  data.forEach(item=>{
-   const asset=assets.find(a=>a.pair===item.symbol);
-   if(!asset) return;
-
-   const price=Number(item.lastPrice);
-   const change=Number(item.priceChangePercent);
-
-   if(!Number.isFinite(price)) return;
-
-   prices[asset.symbol]=price;
-
-   const priceElement=document.getElementById(
-    "price_"+asset.symbol
-   );
-   const changeElement=document.getElementById(
-    "change_"+asset.symbol
-   );
-
-   priceElement.textContent=formatPrice(price)+" USDT";
-
-   changeElement.textContent=
-    "تغییر ۲۴ ساعته: "+change.toFixed(2)+"٪";
-
-   changeElement.className="change "+
-    (change>=0?"up":"down");
-
-   checkAlerts(asset.symbol,price);
-
-   previousPrices[asset.symbol]=price;
-  });
-
-  status.textContent="آخرین بروزرسانی: "+
-   new Date().toLocaleTimeString("fa-IR");
-
- }catch(error){
-  status.textContent=
-   "خطا در دریافت قیمت. اتصال اینترنت یا دسترسی به Binance را بررسی کن.";
-  console.error(error);
- }
-}
-
-function checkAlerts(symbol,price){
- const settings=getSettings(symbol);
- const previous=previousPrices[symbol];
-
- if(previous===undefined) return;
-
- const buy=Number(settings.buy);
- const sell=Number(settings.sell);
-
- if(settings.buy!=="" &&
-    Number.isFinite(buy) &&
-    previous>buy && price<=buy){
-  notify("هشدار خرید "+symbol,
-   "قیمت به محدوده خرید شما رسید: "+formatPrice(price)+" USDT");
- }
-
- if(settings.sell!=="" &&
-    Number.isFinite(sell) &&
-    previous<sell && price>=sell){
-  notify("هشدار فروش "+symbol,
-   "قیمت به محدوده فروش شما رسید: "+formatPrice(price)+" USDT");
- }
-}
-
 async function enableNotifications(){
  if(!("Notification" in window)){
-  alert("مرورگر شما از اعلان پشتیبانی نمی‌کند.");
+  alert("مرورگر از اعلان پشتیبانی نمی‌کند.");
   return;
  }
 
@@ -212,13 +135,95 @@ async function enableNotifications(){
  if(permission==="granted"){
   alert("اعلان‌ها فعال شدند.");
  }else{
-  alert("اجازه اعلان داده نشد. تنظیمات مرورگر را بررسی کن.");
+  alert("اجازه اعلان داده نشد.");
+ }
+}
+
+function checkAlerts(symbol,price){
+ const settings=getSettings(symbol);
+ const previous=previousPrices[symbol];
+
+ if(previous===undefined)return;
+
+ const buy=Number(settings.buy);
+ const sell=Number(settings.sell);
+
+ if(settings.buy!=="" &&
+    Number.isFinite(buy) &&
+    previous>buy && price<=buy){
+  notify("هشدار خرید "+symbol,
+   "قیمت به محدوده خرید رسید: "+formatPrice(price)+" USD");
+ }
+
+ if(settings.sell!=="" &&
+    Number.isFinite(sell) &&
+    previous<sell && price>=sell){
+  notify("هشدار فروش "+symbol,
+   "قیمت به محدوده فروش رسید: "+formatPrice(price)+" USD");
+ }
+}
+
+async function loadPrices(){
+ const status=document.getElementById("status");
+
+ try{
+  const ids=assets.map(a=>a.id).join(",");
+  const url="https://api.coingecko.com/api/v3/simple/price"+
+   "?ids="+encodeURIComponent(ids)+
+   "&vs_currencies=usd&include_24hr_change=true";
+
+  const response=await fetch(url,{cache:"no-store"});
+
+  if(!response.ok){
+   throw new Error("API error: "+response.status);
+  }
+
+  const data=await response.json();
+
+  for(const asset of assets){
+   const item=data[asset.id];
+
+   if(!item || typeof item.usd!=="number"){
+    throw new Error("قیمت "+asset.symbol+" دریافت نشد");
+   }
+
+   const price=item.usd;
+   const change=Number(item.usd_24h_change);
+
+   document.getElementById("price_"+asset.symbol)
+    .textContent=formatPrice(price)+" USD";
+
+   const changeElement=document.getElementById(
+    "change_"+asset.symbol
+   );
+
+   if(Number.isFinite(change)){
+    changeElement.textContent=
+     "تغییر ۲۴ ساعته: "+change.toFixed(2)+"٪";
+    changeElement.className="change "+
+     (change>=0?"up":"down");
+   }else{
+    changeElement.textContent="تغییر ۲۴ ساعته: نامشخص";
+   }
+
+   checkAlerts(asset.symbol,price);
+   previousPrices[asset.symbol]=price;
+  }
+
+  status.textContent="اتصال موفق | آخرین بروزرسانی: "+
+   new Date().toLocaleTimeString("fa-IR");
+
+ }catch(error){
+  status.textContent=
+   "خطا در دریافت قیمت: "+error.message+
+   " | اتصال اینترنت را بررسی کن.";
+  console.error(error);
  }
 }
 
 createCards();
 loadPrices();
-setInterval(loadPrices,30000);
+setInterval(loadPrices,60000);
 </script>
 </body>
 </html>
