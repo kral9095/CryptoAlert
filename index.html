@@ -11,14 +11,13 @@
 *{box-sizing:border-box}
 body{margin:0;background:#0b1220;color:#e8edf7;font-family:Tahoma,Arial,sans-serif}
 header{background:#111c2e;padding:18px;border-bottom:1px solid #293950}
-h1{color:#42d6a4;margin:0;font-size:24px}
+h1{color:#42d6a4;margin:0;font-size:23px}
 header p{color:#94a5bd;font-size:12px}
 main{max-width:1150px;margin:auto;padding:13px}
 .panel{background:#111c2e;border:1px solid #293950;border-radius:13px;padding:14px;margin-bottom:14px}
 h2{font-size:16px;margin:0 0 13px;color:#42d6a4}
 input,select,button{background:#1b2a40;color:white;border:1px solid #344761;border-radius:8px;padding:11px;font-size:13px}
 button{background:#087e68;border:0;cursor:pointer}
-button:active{opacity:.7}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row input{flex:1;min-width:110px}
 table{width:100%;border-collapse:collapse;font-size:12px}
@@ -29,9 +28,9 @@ tr.active{background:#203653}
 .up{color:#39d69c}.down{color:#ff667a}
 .muted{color:#91a5c1;font-size:11px;line-height:1.8}
 .status{color:#ffc66d;font-size:12px;margin-top:9px}
-#chart{height:350px;width:100%;margin-top:12px}
-.subchart{height:130px;width:100%;margin-top:10px}
-.tools{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+#chart{height:360px;width:100%;margin-top:12px}
+.subchart{height:140px;width:100%;margin-top:10px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .tools label{font-size:12px;background:#1b2a40;padding:9px;border-radius:8px}
 .tools input{accent-color:#42d6a4}
 .delete{background:#71394a;padding:6px 9px}
@@ -59,12 +58,8 @@ footer{text-align:center;color:#7588a5;padding:20px;font-size:11px}
 <h2>بازار ارزهای دیجیتال</h2>
 <div style="overflow-x:auto">
 <table>
-<thead>
-<tr><th>نام ارز</th><th>قیمت دلار</th><th>تغییر ۲۴ ساعت</th><th>حجم معاملات</th><th>حذف</th></tr>
-</thead>
-<tbody id="coinList">
-<tr><td colspan="5">در حال بارگذاری...</td></tr>
-</tbody>
+<thead><tr><th>نام ارز</th><th>قیمت دلار</th><th>تغییر ۲۴ ساعت</th><th>حجم معاملات</th><th>حذف</th></tr></thead>
+<tbody id="coinList"><tr><td colspan="5">در حال بارگذاری...</td></tr></tbody>
 </table>
 </div>
 </section>
@@ -83,18 +78,16 @@ footer{text-align:center;color:#7588a5;padding:20px;font-size:11px}
 </select>
 <button onclick="loadChart()">بارگذاری نمودار</button>
 </div>
-
 <div class="tools">
 <label><input type="checkbox" id="ema" onchange="drawIndicators()"> EMA 20</label>
 <label><input type="checkbox" id="sma" onchange="drawIndicators()"> SMA 50</label>
-<label><input type="checkbox" id="bb" onchange="drawIndicators()"> Bollinger Bands</label>
+<label><input type="checkbox" id="bb" onchange="drawIndicators()"> Bollinger</label>
 <label><input type="checkbox" id="rsi" checked onchange="drawRSI()"> RSI 14</label>
 <label><input type="checkbox" id="macd" onchange="drawMACD()"> MACD</label>
 </div>
-
 <div id="chart"></div>
 <div class="status" id="chartStatus">در حال آماده‌سازی نمودار...</div>
-<p class="muted">داده کندلی از Binance دریافت می‌شود. اگر جفت معاملاتی یک ارز در Binance موجود نباشد، نمودار آن ارز نمایش داده نمی‌شود.</p>
+<p class="muted">منابع نمودار: Binance و OKX. در صورت نبود جفت معاملاتی یا محدودیت دسترسی، ممکن است نمودار در دسترس نباشد.</p>
 </section>
 
 <section class="panel" id="rsiPanel">
@@ -103,7 +96,7 @@ footer{text-align:center;color:#7588a5;padding:20px;font-size:11px}
 <div id="rsiValue" class="status">RSI: --</div>
 </section>
 
-<section class="panel" id="macdPanel">
+<section class="panel" id="macdPanel" style="display:none">
 <h2>اندیکاتور MACD</h2>
 <div id="macdChart" class="subchart"></div>
 <div id="macdValue" class="status">MACD: --</div>
@@ -123,7 +116,7 @@ footer{text-align:center;color:#7588a5;padding:20px;font-size:11px}
 </section>
 </main>
 
-<footer>CryptoAlert Pro | قیمت‌ها و اطلاعات بازار ممکن است با تأخیر همراه باشند.</footer>
+<footer>CryptoAlert Pro | اطلاعات بازار ممکن است با تأخیر همراه باشند.</footer>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -151,7 +144,23 @@ const defaults=[
 {symbol:"UNI",name:"Uniswap",id:"uniswap"}
 ];
 
-let coins=JSON.parse(localStorage.getItem("ca_coins")||"null")||defaults;
+// ادغام فهرست جدید با ارزهای ذخیره‌شده قبلی
+function getCoins(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("ca_coins")||"[]");
+  const merged=[...defaults];
+  if(Array.isArray(saved)){
+   saved.forEach(c=>{
+    if(c && c.symbol && !merged.some(x=>x.symbol===c.symbol)){
+     merged.push(c);
+    }
+   });
+  }
+  return merged;
+ }catch(e){return [...defaults];}
+}
+
+let coins=getCoins();
 let prices={};
 let selected="BTC";
 let candles=[];
@@ -159,11 +168,13 @@ let chart=null,candleSeries=null;
 let rsiChart=null,macdChart=null;
 let indicatorSeries=[];
 let rsiSeries=null,macdLine=null,macdSignal=null;
-let alerts=JSON.parse(localStorage.getItem("ca_alerts")||"[]");
+let alerts=[];
+try{alerts=JSON.parse(localStorage.getItem("ca_alerts")||"[]");}catch(e){alerts=[];}
 
 function saveCoins(){
  localStorage.setItem("ca_coins",JSON.stringify(coins));
 }
+
 function money(n){
  if(n===undefined||n===null||!Number.isFinite(Number(n)))return "--";
  return "$"+Number(n).toLocaleString("en-US",{maximumFractionDigits:8});
@@ -173,53 +184,78 @@ function fmt(n){
  return Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
 }
 
+async function fetchJSON(url){
+ const r=await fetch(url);
+ if(!r.ok)throw Error("HTTP "+r.status);
+ return await r.json();
+}
+
 async function loadPrices(){
  $("priceStatus").textContent="دریافت قیمت‌های جهانی...";
  let fresh={};
 
  // منبع اول: CoinGecko
  try{
-  const ids=coins.map(c=>c.id).filter(Boolean);
+  const ids=[...new Set(coins.map(c=>c.id).filter(Boolean))];
   for(let i=0;i<ids.length;i+=50){
    const part=ids.slice(i,i+50).join(",");
    const url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids="+encodeURIComponent(part);
-   const r=await fetch(url);
-   if(!r.ok)throw Error("CoinGecko");
-   const data=await r.json();
+   const data=await fetchJSON(url);
    data.forEach(x=>{
     const c=coins.find(z=>z.id===x.id);
-    if(c)fresh[c.symbol]={
-     price:x.current_price,
-     change:x.price_change_percentage_24h||0,
-     volume:x.total_volume||0
-    };
+    if(c){
+     fresh[c.symbol]={
+      price:x.current_price,
+      change:x.price_change_percentage_24h,
+      volume:x.total_volume
+     };
+    }
    });
   }
  }catch(e){}
 
  // منبع دوم: Binance
  try{
-  const r=await fetch("https://api.binance.com/api/v3/ticker/24hr");
-  if(!r.ok)throw Error("Binance");
-  const data=await r.json();
+  const data=await fetchJSON("https://api.binance.com/api/v3/ticker/24hr");
   data.forEach(x=>{
    if(x.symbol.endsWith("USDT")){
     const symbol=x.symbol.slice(0,-4);
     if(coins.some(c=>c.symbol===symbol)){
      fresh[symbol]={
-      price:+x.lastPrice,
-      change:+x.priceChangePercent,
-      volume:+x.quoteVolume
+      price:Number(x.lastPrice),
+      change:Number(x.priceChangePercent),
+      volume:Number(x.quoteVolume)
      };
     }
    }
   });
  }catch(e){}
 
+ // منبع سوم: OKX برای ارزهایی که از دو منبع بالا قیمت نگرفتند
+ try{
+  const data=await fetchJSON("https://www.okx.com/api/v5/market/tickers?instType=SPOT");
+  if(data.code==="0"){
+   data.data.forEach(x=>{
+    if(x.instId.endsWith("-USDT")){
+     const symbol=x.instId.replace("-USDT","");
+     if(coins.some(c=>c.symbol===symbol) && !fresh[symbol]){
+      const last=Number(x.last);
+      const open=Number(x.open24h);
+      fresh[symbol]={
+       price:last,
+       change:open?(last-open)/open*100:0,
+       volume:Number(x.volCcy24h)*last
+      };
+     }
+    }
+   });
+  }
+ }catch(e){}
+
  prices=fresh;
  renderCoins();
  const count=Object.keys(prices).length;
- $("priceStatus").textContent=count+" ارز قیمت دریافت کردند.";
+ $("priceStatus").textContent=count+" ارز از "+coins.length+" ارز قیمت دریافت کردند.";
  checkAlerts();
 }
 
@@ -231,11 +267,10 @@ function renderCoins(){
   const p=prices[c.symbol];
   const tr=document.createElement("tr");
   if(c.symbol===selected)tr.className="active";
-  const change=p?p.change:undefined;
   tr.innerHTML=`
    <td><b>${c.symbol}</b><br><span class="muted">${c.name}</span></td>
    <td>${p?money(p.price):"--"}</td>
-   <td class="${change===undefined?"":change>=0?"up":"down"}">${change===undefined?"--":fmt(change)+"%"}</td>
+   <td class="${p?(p.change>=0?"up":"down"):""}">${p?fmt(p.change)+"%":"--"}</td>
    <td>${p?money(p.volume):"--"}</td>
    <td><button class="delete">حذف</button></td>`;
   tr.onclick=()=>selectCoin(c.symbol);
@@ -253,13 +288,12 @@ async function addCoin(){
  if(!q)return;
  $("priceStatus").textContent="جستجوی ارز...";
  try{
-  const r=await fetch("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(q));
-  if(!r.ok)throw Error("Search");
-  const d=await r.json();
+  const d=await fetchJSON("https://api.coingecko.com/api/v3/search?query="+encodeURIComponent(q));
   const found=d.coins?.[0];
   if(!found){$("priceStatus").textContent="ارز پیدا نشد.";return;}
   if(coins.some(c=>c.id===found.id)){
-   $("priceStatus").textContent="این ارز قبلاً اضافه شده است.";return;
+   $("priceStatus").textContent="این ارز قبلاً اضافه شده است.";
+   return;
   }
   const item={symbol:found.symbol.toUpperCase(),name:found.name,id:found.id};
   coins.push(item);
@@ -268,7 +302,7 @@ async function addCoin(){
   await loadPrices();
   selectCoin(item.symbol);
  }catch(e){
-  $("priceStatus").textContent="جستجوی ارز ناموفق بود. دوباره تلاش کن.";
+  $("priceStatus").textContent="جستجو ناموفق بود؛ دسترسی API را بررسی کن.";
  }
 }
 
@@ -277,7 +311,7 @@ function removeCoin(symbol){
  saveCoins();
  if(selected===symbol)selected=coins[0]?.symbol||"BTC";
  renderCoins();
- loadChart();
+ selectCoin(selected);
 }
 
 function selectCoin(symbol){
@@ -293,10 +327,7 @@ function makeChart(id,height){
   width:el.clientWidth,
   height:height,
   layout:{background:{color:"#111c2e"},textColor:"#c6d4e8"},
-  grid:{
-   vertLines:{color:"#26354c"},
-   horzLines:{color:"#26354c"}
-  },
+  grid:{vertLines:{color:"#26354c"},horzLines:{color:"#26354c"}},
   rightPriceScale:{borderColor:"#344761"},
   timeScale:{borderColor:"#344761",timeVisible:true,secondsVisible:false},
   crosshair:{mode:1}
@@ -305,18 +336,18 @@ function makeChart(id,height){
 
 function initializeCharts(){
  if(chart)return;
- chart=makeChart("chart",350);
+ if(!window.LightweightCharts){
+  $("chartStatus").textContent="کتابخانه نمودار بارگذاری نشد. اینترنت را بررسی کن.";
+  return;
+ }
+ chart=makeChart("chart",360);
  candleSeries=chart.addCandlestickSeries({
-  upColor:"#26a69a",
-  downColor:"#ef5350",
-  borderUpColor:"#26a69a",
-  borderDownColor:"#ef5350",
-  wickUpColor:"#26a69a",
-  wickDownColor:"#ef5350"
+  upColor:"#26a69a",downColor:"#ef5350",
+  borderUpColor:"#26a69a",borderDownColor:"#ef5350",
+  wickUpColor:"#26a69a",wickDownColor:"#ef5350"
  });
- rsiChart=makeChart("rsiChart",130);
- macdChart=makeChart("macdChart",130);
-
+ rsiChart=makeChart("rsiChart",140);
+ macdChart=makeChart("macdChart",140);
  window.addEventListener("resize",()=>{
   if(chart)chart.applyOptions({width:$("chart").clientWidth});
   if(rsiChart)rsiChart.applyOptions({width:$("rsiChart").clientWidth});
@@ -324,37 +355,65 @@ function initializeCharts(){
  });
 }
 
+const intervals={
+ "1m":"1m","5m":"5m","15m":"15m",
+ "1h":"1H","4h":"4H","1d":"1D","1w":"1W"
+};
+
+async function getCandles(){
+ const tf=$("timeframe").value;
+ const binanceInterval=tf;
+ const symbol=selected+"USDT";
+
+ // ابتدا Binance
+ try{
+  const data=await fetchJSON(
+   "https://api.binance.com/api/v3/klines?symbol="+symbol+
+   "&interval="+binanceInterval+"&limit=300"
+  );
+  if(data.length){
+   return data.map(x=>({
+    time:Math.floor(x[0]/1000),
+    open:+x[1],high:+x[2],low:+x[3],close:+x[4]
+   }));
+  }
+ }catch(e){}
+
+ // در صورت خطا، دریافت کندل از OKX
+ const okxSymbol=selected+"-USDT";
+ const okxBar=intervals[tf];
+ const data=await fetchJSON(
+  "https://www.okx.com/api/v5/market/candles?instId="+
+  encodeURIComponent(okxSymbol)+"&bar="+okxBar+"&limit=300"
+ );
+ if(data.code!=="0"||!data.data.length)throw Error("No candles");
+ return data.data.slice().reverse().map(x=>({
+  time:Math.floor(Number(x[0])/1000),
+  open:Number(x[1]),high:Number(x[2]),
+  low:Number(x[3]),close:Number(x[4])
+ }));
+}
+
 async function loadChart(){
  initializeCharts();
- const tf=$("timeframe").value;
+ if(!chart||!candleSeries)return;
  $("chartStatus").textContent="دریافت نمودار "+selected+"...";
  try{
-  const url="https://api.binance.com/api/v3/klines?symbol="+encodeURIComponent(selected+"USDT")+"&interval="+tf+"&limit=300";
-  const r=await fetch(url);
-  if(!r.ok)throw Error("No pair");
-  const data=await r.json();
-  candles=data.map(x=>({
-   time:Math.floor(x[0]/1000),
-   open:+x[1],
-   high:+x[2],
-   low:+x[3],
-   close:+x[4],
-   volume:+x[5]
-  }));
-  if(!candles.length)throw Error("Empty");
+  const data=await getCandles();
+  candles=data;
   candleSeries.setData(candles);
   chart.timeScale().fitContent();
   drawIndicators();
   drawRSI();
   drawMACD();
-  $("chartStatus").textContent="نمودار با موفقیت دریافت شد.";
+  $("chartStatus").textContent="نمودار "+selected+" با موفقیت دریافت شد.";
  }catch(e){
   candles=[];
   candleSeries.setData([]);
   clearIndicators();
-  $("chartStatus").textContent="نمودار این ارز در Binance پیدا نشد یا دسترسی به API محدود است.";
   drawRSI();
   drawMACD();
+  $("chartStatus").textContent="برای "+selected+" داده نمودار پیدا نشد یا دسترسی API محدود است.";
  }
 }
 
@@ -362,33 +421,37 @@ function clearIndicators(){
  indicatorSeries.forEach(s=>chart.removeSeries(s));
  indicatorSeries=[];
 }
+
 function sma(values,p){
  return values.map((v,i)=>{
   if(i<p-1)return null;
   return values.slice(i-p+1,i+1).reduce((a,b)=>a+b,0)/p;
  });
 }
+
 function ema(values,p){
  let out=[],prev=null,k=2/(p+1);
- values.forEach((v,i)=>{
+ values.forEach(v=>{
   prev=prev===null?v:v*k+prev*(1-k);
   out.push(prev);
  });
  return out;
 }
+
 function addIndicator(values,color){
  const s=chart.addLineSeries({color,lineWidth:2,priceLineVisible:false});
- s.setData(values.map((v,i)=>v===null?null:{time:candles[i].time,value:v}).filter(Boolean));
+ s.setData(values.map((v,i)=>v===null?null:{
+  time:candles[i].time,value:v
+ }).filter(Boolean));
  indicatorSeries.push(s);
 }
+
 function drawIndicators(){
  if(!chart||!candles.length)return;
  clearIndicators();
  const close=candles.map(c=>c.close);
-
  if($("ema").checked)addIndicator(ema(close,20),"#ffca58");
  if($("sma").checked)addIndicator(sma(close,50),"#52a8ff");
-
  if($("bb").checked){
   const mid=sma(close,20),upper=[],lower=[];
   close.forEach((v,i)=>{
@@ -428,13 +491,19 @@ function drawRSI(){
  $("rsiPanel").style.display=$("rsi").checked?"block":"none";
  if(!$("rsi").checked||!rsiChart)return;
  if(rsiSeries){rsiChart.removeSeries(rsiSeries);rsiSeries=null;}
- if(!candles.length){$("rsiValue").textContent="RSI: داده موجود نیست";return;}
+ if(!candles.length){
+  $("rsiValue").textContent="RSI: داده موجود نیست";
+  return;
+ }
  const vals=calcRSI(candles.map(c=>c.close));
  rsiSeries=rsiChart.addLineSeries({color:"#bd8cff",lineWidth:2});
- rsiSeries.setData(vals.map((v,i)=>v===null?null:{time:candles[i].time,value:v}).filter(Boolean));
+ rsiSeries.setData(vals.map((v,i)=>v===null?null:{
+  time:candles[i].time,value:v
+ }).filter(Boolean));
  rsiChart.timeScale().fitContent();
  const last=vals.filter(v=>v!==null).at(-1);
- $("rsiValue").textContent="RSI: "+fmt(last)+(last>=70?" | اشباع خرید":last<=30?" | اشباع فروش":" | محدوده میانی");
+ $("rsiValue").textContent="RSI: "+fmt(last)+
+ (last>=70?" | اشباع خرید":last<=30?" | اشباع فروش":" | محدوده میانی");
 }
 
 function drawMACD(){
@@ -442,7 +511,10 @@ function drawMACD(){
  if(!$("macd").checked||!macdChart)return;
  if(macdLine){macdChart.removeSeries(macdLine);macdLine=null;}
  if(macdSignal){macdChart.removeSeries(macdSignal);macdSignal=null;}
- if(!candles.length){$("macdValue").textContent="MACD: داده موجود نیست";return;}
+ if(!candles.length){
+  $("macdValue").textContent="MACD: داده موجود نیست";
+  return;
+ }
  const close=candles.map(c=>c.close);
  const e12=ema(close,12),e26=ema(close,26);
  const line=e12.map((v,i)=>v-e26[i]);
@@ -452,18 +524,16 @@ function drawMACD(){
  macdLine.setData(candles.map((c,i)=>({time:c.time,value:line[i]})));
  macdSignal.setData(candles.map((c,i)=>({time:c.time,value:signal[i]})));
  macdChart.timeScale().fitContent();
- $("macdValue").textContent="MACD: "+fmt(line.at(-1))+" | Signal: "+fmt(signal.at(-1));
+ $("macdValue").textContent="MACD: "+fmt(line.at(-1))+
+ " | Signal: "+fmt(signal.at(-1));
 }
 
 function addAlert(){
  const price=Number($("alertPrice").value);
  if(!price||price<=0){alert("قیمت معتبر وارد کن.");return;}
  alerts.push({
-  id:Date.now(),
-  symbol:selected,
-  price,
-  type:$("alertType").value,
-  done:false
+  id:Date.now(),symbol:selected,price,
+  type:$("alertType").value,done:false
  });
  localStorage.setItem("ca_alerts",JSON.stringify(alerts));
  $("alertPrice").value="";
@@ -505,13 +575,17 @@ function checkAlerts(){
 
 async function refreshAll(){
  await loadPrices();
+ await loadChart();
 }
+
 async function start(){
+ saveCoins();
  showAlerts();
  initializeCharts();
  await loadPrices();
  await loadChart();
 }
+
 start();
 setInterval(loadPrices,60000);
 </script>
