@@ -1,80 +1,386 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220"><meta name="description" content="CryptoAlert Pro — قیمت، نمودار و تحلیل تکنیکال رمزارزها">
-<link rel="manifest" href="./manifest.webmanifest"><title>CryptoAlert Pro</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>CryptoAlert Pro</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#1a2940;--line:#263850;--text:#edf4ff;--muted:#91a5bf;--green:#29d69a;--red:#ff667a;--blue:#6ca8ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
-header{position:sticky;top:0;z-index:5;background:#0b1220ed;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:20px;font-weight:800;color:#62e0c2}.sub{font-size:11px;color:var(--muted);margin-top:4px}
-button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer}button.active,.primary{background:#087e70;border-color:#0a9b86}
-main{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}
-h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
-input,select{background:#0b1626;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
-.search{width:100%;margin-bottom:10px}.coinlist{display:flex;flex-direction:column;gap:6px;max-height:68vh;overflow:auto}
-.coin{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:9px;background:#17253a;cursor:pointer;border:1px solid transparent}
-.coin.selected{border-color:#28bda2;background:#18364a}.coin b{font-size:13px}.coin small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
-.price{direction:ltr;text-align:left;font-size:13px}.pos{color:var(--green)}.neg{color:var(--red)}
-.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.toolbar select{padding:8px}
-.charthead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.bigprice{font-size:23px;font-weight:800;direction:ltr}
-#chart{height:430px;width:100%;position:relative}#chart canvas{max-width:100%}
-.indicators,.tools,.alerts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.indicators button,.tools button{font-size:12px;padding:7px 9px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.stat{background:#17253a;padding:9px;border-radius:9px}.stat span{display:block;color:var(--muted);font-size:10px}.stat b{font-size:13px;direction:ltr;display:block;margin-top:5px}
-.lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.field{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.field input{width:130px;flex:1}
-#indicatorInfo{font-size:12px;line-height:2;color:#bfd0e4;min-height:42px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b3c4a;padding:10px 16px;border-radius:10px;display:none;z-index:10}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
-@media(max-width:850px){main{grid-template-columns:1fr;padding:9px}#chart{height:360px}.coinlist{display:grid;grid-template-columns:1fr 1fr;max-height:260px}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:430px){header{padding:10px}.brand{font-size:17px}.lower{grid-template-columns:1fr}#chart{height:320px}.coinlist{grid-template-columns:1fr 1fr}}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e8edf7;font-family:Arial,sans-serif}
+header{padding:18px;background:#111c2e;border-bottom:1px solid #26354c}
+h1{margin:0;color:#42d6a4;font-size:24px}
+small{color:#9aaac1}
+main{padding:14px;max-width:1200px;margin:auto}
+.panel{background:#111c2e;border:1px solid #26354c;border-radius:13px;padding:14px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 12px}
+input,select,button{background:#1b2a40;color:white;border:1px solid #344761;border-radius:8px;padding:11px;font-size:14px}
+button{background:#087e68;border:0;cursor:pointer}
+button:active{opacity:.7}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls input{min-width:100px;flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 6px;border-bottom:1px solid #26354c;text-align:center}
+th{color:#91a5c1}
+tr{cursor:pointer}
+.up{color:#36d69c}.down{color:#ff667a}
+#chart{height:360px;width:100%}
+#rsiChart{height:120px;width:100%}
+#macdChart{height:120px;width:100%}
+.muted{color:#94a5bd;font-size:12px}
+.status{font-size:12px;color:#42d6a4;margin-top:8px}
+footer{text-align:center;padding:20px;color:#8293aa;font-size:12px}
 </style>
 </head>
 <body>
-<header><div><div class="brand">◈ CryptoAlert Pro</div><div class="sub">بازار جهانی • نمودار و تحلیل تکنیکال</div></div><button id="installBtn" hidden>نصب اپلیکیشن</button></header>
+<header>
+<h1>₿ CryptoAlert Pro</h1>
+<small>بازار جهانی ارزهای دیجیتال | تحلیل تکنیکال</small>
+</header>
+
 <main>
-<aside class="panel"><h2>واچ‌لیست بازار</h2><input id="search" class="search" placeholder="جستجوی نماد یا نام ارز..."><div class="muted" id="listStatus">در حال دریافت ۲۰ ارز برتر...</div><div id="coinList" class="coinlist"></div><div class="field"><input id="customSymbol" placeholder="نماد دلخواه مثل WLD"><button class="primary" id="addCoin">افزودن</button></div><div class="muted">ارزهای منتخب در همین دستگاه ذخیره می‌شوند.</div></aside>
-<section>
-<div class="panel">
-<div class="charthead"><div><div id="selectedName" class="muted">در حال بارگذاری بازار...</div><div id="selectedPrice" class="bigprice">—</div><div id="selectedChange" class="muted">—</div></div><button id="refresh">به‌روزرسانی</button></div>
-<div class="stats"><div class="stat"><span>بالاترین ۲۴ ساعت</span><b id="high">—</b></div><div class="stat"><span>پایین‌ترین ۲۴ ساعت</span><b id="low">—</b></div><div class="stat"><span>حجم ۲۴ ساعت (USDT)</span><b id="volume">—</b></div><div class="stat"><span>تغییر ۲۴ ساعت</span><b id="change24">—</b></div></div>
-<div class="toolbar"><select id="interval"><option value="1m">۱ دقیقه</option><option value="5m">۵ دقیقه</option><option value="15m">۱۵ دقیقه</option><option value="1h" selected>۱ ساعت</option><option value="4h">۴ ساعت</option><option value="1d">۱ روز</option><option value="1w">۱ هفته</option></select><button id="fit">نمایش کامل</button><button id="resetDraw">پاک‌کردن ترسیم‌ها</button></div>
-<div id="chart"></div><div id="rsiPanel" style="display:none;height:145px;margin-top:8px"></div><div id="macdPanel" style="display:none;height:145px;margin-top:8px"></div>
-<div class="indicators"><button data-ind="ema" class="active">EMA 20</button><button data-ind="sma">SMA 50</button><button data-ind="bb">Bollinger</button><button data-ind="rsi">RSI 14</button><button data-ind="macd">MACD</button><button data-ind="volume" class="active">Volume</button></div>
-<div class="tools"><span class="muted">ابزار ترسیم:</span><button data-draw="none" class="active">انتخاب</button><button data-draw="hline">خط افقی</button><button data-draw="trend">خط روند</button></div>
-<div id="indicatorInfo">برای نمایش اندیکاتورها یک تایم‌فریم انتخاب کنید.</div>
+<section class="panel">
+<h2>افزودن ارز دلخواه</h2>
+<div class="controls">
+<input id="coinSymbol" placeholder="نماد ارز مثل WLD">
+<input id="coinName" placeholder="نام ارز">
+<button onclick="addCoin()">افزودن ارز</button>
 </div>
-<div class="lower">
-<div class="panel"><h2>هشدار قیمت</h2><div class="field"><select id="alertType"><option value="above">وقتی قیمت بالاتر رفت</option><option value="below">وقتی قیمت پایین‌تر رفت</option></select><input id="alertPrice" type="number" step="any" placeholder="قیمت به USDT"><button class="primary" id="saveAlert">ثبت هشدار</button></div><div id="alertList" class="muted">هشداری ثبت نشده است.</div></div>
-<div class="panel"><h2>خلاصه تحلیل</h2><div id="analysis" class="muted">در انتظار داده‌های نمودار...</div><div class="muted">اندیکاتورها ابزار کمکی‌اند و سیگنال قطعی یا توصیه مالی نیستند.</div></div>
-</div>
+<p class="muted">نماد باید در بازار Binance جفت USDT داشته باشد تا نمودار نمایش داده شود.</p>
 </section>
-</main><footer>داده‌ها از Binance و فهرست بازار از CoinGecko دریافت می‌شوند. قیمت و نمودار ممکن است با تأخیر یا محدودیت API مواجه شوند.</footer><div id="toast"></div>
-<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+
+<section class="panel">
+<h2>قیمت ارزها</h2>
+<div class="controls">
+<input id="search" placeholder="جستجوی ارز..." oninput="renderCoins()">
+<button onclick="loadPrices()">بروزرسانی قیمت</button>
+</div>
+<div style="overflow-x:auto;margin-top:12px">
+<table>
+<thead><tr><th>ارز</th><th>قیمت دلار</th><th>تغییر ۲۴ ساعت</th><th>حجم ۲۴ ساعت</th></tr></thead>
+<tbody id="coinList"><tr><td colspan="4">در حال دریافت اطلاعات...</td></tr></tbody>
+</table>
+</div>
+<div class="status" id="priceStatus">در انتظار دریافت قیمت...</div>
+</section>
+
+<section class="panel">
+<h2 id="chartTitle">نمودار قیمت BTC</h2>
+<div class="controls">
+<select id="timeframe" onchange="loadChart()">
+<option value="1m">۱ دقیقه</option>
+<option value="5m">۵ دقیقه</option>
+<option value="15m">۱۵ دقیقه</option>
+<option value="1h" selected>۱ ساعت</option>
+<option value="4h">۴ ساعت</option>
+<option value="1d">روزانه</option>
+<option value="1w">هفتگی</option>
+</select>
+<select id="indicator" onchange="drawIndicators()">
+<option value="none">بدون اندیکاتور روی نمودار</option>
+<option value="ema">EMA 20</option>
+<option value="sma">SMA 50</option>
+<option value="bb">Bollinger Bands</option>
+</select>
+<button onclick="loadChart()">بروزرسانی نمودار</button>
+</div>
+<div id="chart"></div>
+<div class="muted" id="chartStatus">برای مشاهده نمودار روی یک ارز بزن.</div>
+</section>
+
+<section class="panel">
+<h2>RSI (14)</h2>
+<div id="rsiChart"></div>
+<div id="rsiValue" class="status">RSI: --</div>
+</section>
+
+<section class="panel">
+<h2>MACD (12,26,9)</h2>
+<div id="macdChart"></div>
+<div id="macdValue" class="status">MACD: --</div>
+</section>
+
+<section class="panel">
+<h2>هشدار قیمت</h2>
+<div class="controls">
+<input id="alertPrice" type="number" placeholder="قیمت هدف">
+<select id="alertType">
+<option value="above">رسیدن به بالای قیمت</option>
+<option value="below">رسیدن به پایین قیمت</option>
+</select>
+<button onclick="addAlert()">ثبت هشدار</button>
+</div>
+<div id="alertList" class="muted" style="margin-top:12px"></div>
+</section>
+
+</main>
+<footer>CryptoAlert Pro | داده‌ها از CoinGecko و Binance دریافت می‌شوند.</footer>
+
 <script>
-const $=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
-const defaults=[['PUMP','Pump.fun'],['TAO','Bittensor'],['DOGE','Dogecoin'],['FET','Artificial Superintelligence'],['ALGO','Algorand'],['BTC','Bitcoin'],['ETH','Ethereum'],['WLD','Worldcoin']];
-let market=[],selected='BTC',bars=[],chart,candle,volSeries,emaSeries,smaSeries,bbU,bbL,rsiChart,rsiLine,macdChart,macdLine,signalLine,drawMode='none',drawStart=null,drawings=[],overlay,alerts=JSON.parse(localStorage.getItem('ca_alerts')||'[]'),custom=JSON.parse(localStorage.getItem('ca_custom')||'[]'),enabled={ema:true,sma:false,bb:false,rsi:false,macd:false,volume:true};
-const known={PUMP:'PUMPUSDT',TAO:'TAOUSDT',DOGE:'DOGEUSDT',FET:'FETUSDT',ALGO:'ALGOUSDT',BTC:'BTCUSDT',ETH:'ETHUSDT',WLD:'WLDUSDT'};
-function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2500)}
-async function json(url){let r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-async function loadMarket(){try{let data=await json('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=20&page=1&sparkline=false');market=data.map(x=>({symbol:x.symbol.toUpperCase(),name:x.name,price:x.current_price,change:x.price_change_percentage_24h,high:x.high_24h,low:x.low_24h,volume:x.total_volume}));for(let [s,n] of defaults)if(!market.some(x=>x.symbol===s))market.push({symbol:s,name:n});for(let s of custom)if(!market.some(x=>x.symbol===s))market.push({symbol:s,name:s});renderList();if(!selected)selected='BTC';selectCoin(selected)}catch(e){$('listStatus').textContent='دریافت بازار ناموفق؛ فهرست پایه نمایش داده شد.';market=defaults.map(([symbol,name])=>({symbol,name}));custom.forEach(s=>market.push({symbol:s,name:s}));renderList();selectCoin(selected)}}
-function renderList(){let q=$('search').value.toLowerCase();$('coinList').innerHTML='';market.filter(x=>x.symbol.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)).forEach(x=>{let d=document.createElement('div');d.className='coin '+(x.symbol===selected?'selected':'');d.innerHTML=`<div><b>${x.symbol}</b><small>${x.name}</small></div><div class="price">${x.price?'$'+fmt(x.price):'—'}<small class="${(x.change||0)>=0?'pos':'neg'}">${x.change==null?'':(x.change>0?'+':'')+x.change.toFixed(2)+'%'}</small></div>`;d.onclick=()=>selectCoin(x.symbol);$('coinList').appendChild(d)});$('listStatus').textContent=market.length+' دارایی در فهرست';}
-function pairFor(s){return known[s]||s+'USDT'}
-function initChart(){if(!window.LightweightCharts){$('chart').textContent='کتابخانه نمودار بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.';return}chart=LightweightCharts.createChart($('chart'),{width:$('chart').clientWidth,height:$('chart').clientHeight,layout:{background:{color:'#121d2e'},textColor:'#aabbd0'},grid:{vertLines:{color:'#1e3046'},horzLines:{color:'#1e3046'}},rightPriceScale:{borderColor:'#34465e'},timeScale:{borderColor:'#34465e',timeVisible:true,secondsVisible:false},crosshair:{mode:1}});candle=chart.addCandlestickSeries({upColor:'#29d69a',downColor:'#ff667a',borderUpColor:'#29d69a',borderDownColor:'#ff667a',wickUpColor:'#29d69a',wickDownColor:'#ff667a'});volSeries=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume'});chart.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0}});emaSeries=chart.addLineSeries({color:'#f5c451',lineWidth:2,priceLineVisible:false});smaSeries=chart.addLineSeries({color:'#6ca8ff',lineWidth:2,priceLineVisible:false});bbU=chart.addLineSeries({color:'#a78bfa',lineWidth:1,priceLineVisible:false});bbL=chart.addLineSeries({color:'#a78bfa',lineWidth:1,priceLineVisible:false});chart.subscribeClick(param=>{if(!param.point||drawMode==='none')return;let p=candle.coordinateToPrice(param.point.y),t=param.time;if(p==null)return;if(drawMode==='hline'){candle.createPriceLine({price:p,color:'#f5c451',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'سطح'});toast('خط افقی اضافه شد')}else if(drawMode==='trend'){if(!drawStart){drawStart={time:t,price:p};toast('نقطه دوم خط روند را انتخاب کنید')}else{let line=chart.addLineSeries({color:'#f5c451',lineWidth:2,priceLineVisible:false,lastValueVisible:false});line.setData([{time:drawStart.time,value:drawStart.price},{time:t,value:p}].sort((a,b)=>a.time-b.time));drawings.push(line);drawStart=null;toast('خط روند رسم شد')}}});new ResizeObserver(()=>chart.applyOptions({width:$('chart').clientWidth,height:$('chart').clientHeight})).observe($('chart'))}
-const avg=(a)=>a.reduce((x,y)=>x+y,0)/a.length;
-function calc(){let c=bars.map(x=>x.close),ema=[],k=2/21,e=c[0];c.forEach((v,i)=>{e=i?v*k+e*(1-k):v;ema.push({time:bars[i].time,value:e})});let sma=c.map((v,i)=>i<49?null:{time:bars[i].time,value:avg(c.slice(i-49,i+1))}).filter(Boolean);let upper=[],lower=[];c.forEach((v,i)=>{if(i>=19){let a=c.slice(i-19,i+1),m=avg(a),sd=Math.sqrt(avg(a.map(z=>(z-m)**2)));upper.push({time:bars[i].time,value:m+2*sd});lower.push({time:bars[i].time,value:m-2*sd})}});let gains=[],losses=[];for(let i=1;i<c.length;i++){let d=c[i]-c[i-1];gains.push(Math.max(d,0));losses.push(Math.max(-d,0))}let ag=avg(gains.slice(-14)),al=avg(losses.slice(-14)),rsi=al===0?100:100-100/(1+ag/al);let rsiValues=[];for(let i=0;i<c.length;i++){if(i<14)continue;let up=0,dn=0;for(let j=i-13;j<=i;j++){let d=c[j]-c[j-1];up+=Math.max(d,0);dn+=Math.max(-d,0)}let rs=dn===0?100:100-100/(1+up/14/(dn/14));rsiValues.push({time:bars[i].time,value:rs})}let fast=emaCalc(c,12),slow=emaCalc(c,26),mac=fast.map((v,i)=>v-slow[i]),signal=emaCalc(mac,9);return{ema,sma,upper,lower,rsi,macd:mac.at(-1),signal:signal.at(-1),macdValues:mac.map((v,i)=>({time:bars[i].time,value:v})),signalValues:signal.map((v,i)=>({time:bars[i].time,value:v})),rsiValues,last:c.at(-1)}}
-function emaCalc(a,p){let k=2/(p+1),v=a[0];return a.map((x,i)=>v=i?x*k+v*(1-k):x)}
-function renderSubcharts(z){if(enabled.rsi){$('rsiPanel').style.display='block';if(!rsiChart){rsiChart=LightweightCharts.createChart($('rsiPanel'),{width:$('rsiPanel').clientWidth,height:145,layout:{background:{color:'#121d2e'},textColor:'#aabbd0'},grid:{vertLines:{color:'#1e3046'},horzLines:{color:'#1e3046'}},rightPriceScale:{borderColor:'#34465e'},timeScale:{visible:false}});rsiLine=rsiChart.addLineSeries({color:'#c084fc',lineWidth:2});}rsiLine.setData(z.rsiValues);rsiChart.timeScale().fitContent()}else $('rsiPanel').style.display='none';if(enabled.macd){$('macdPanel').style.display='block';if(!macdChart){macdChart=LightweightCharts.createChart($('macdPanel'),{width:$('macdPanel').clientWidth,height:145,layout:{background:{color:'#121d2e'},textColor:'#aabbd0'},grid:{vertLines:{color:'#1e3046'},horzLines:{color:'#1e3046'}},rightPriceScale:{borderColor:'#34465e'},timeScale:{visible:false}});macdLine=macdChart.addLineSeries({color:'#55d6be',lineWidth:2});signalLine=macdChart.addLineSeries({color:'#f5c451',lineWidth:1});}macdLine.setData(z.macdValues);signalLine.setData(z.signalValues);macdChart.timeScale().fitContent()}else $('macdPanel').style.display='none'}
-async function selectCoin(s){selected=s;renderList();let x=market.find(z=>z.symbol===s)||{symbol:s,name:s};$('selectedName').textContent=s+' / USDT • '+x.name;$('selectedPrice').textContent=x.price?'$'+fmt(x.price):'در حال دریافت...';$('selectedChange').textContent=x.change!=null?x.change.toFixed(2)+'% در ۲۴ ساعت':'';try{let t=await json('https://api.binance.com/api/v3/ticker/24hr?symbol='+pairFor(s));$('selectedPrice').textContent='$'+fmt(t.lastPrice);$('selectedChange').textContent=Number(t.priceChangePercent).toFixed(2)+'% در ۲۴ ساعت';$('high').textContent='$'+fmt(t.highPrice);$('low').textContent='$'+fmt(t.lowPrice);$('volume').textContent=fmt(t.quoteVolume);$('change24').textContent=t.priceChangePercent+'%';$('change24').className=Number(t.priceChangePercent)>=0?'pos':'neg'}catch(e){$('high').textContent=x.high?'$'+fmt(x.high):'—';$('low').textContent=x.low?'$'+fmt(x.low):'—';$('volume').textContent=x.volume?fmt(x.volume):'—'}await loadCandles()}
-async function loadCandles(){if(!chart)initChart();if(!chart)return;let interval=$('interval').value;try{let data=await json('https://api.binance.com/api/v3/klines?symbol='+pairFor(selected)+'&interval='+interval+'&limit=300');bars=data.map(a=>({time:a[0]/1000,open:+a[1],high:+a[2],low:+a[3],close:+a[4],volume:+a[5]}));candle.setData(bars);volSeries.setData(bars.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#1e997b88':'#bd4b6088'})));let z=calc();emaSeries.setData(enabled.ema?z.ema:[]);smaSeries.setData(enabled.sma?z.sma:[]);bbU.setData(enabled.bb?z.upper:[]);bbL.setData(enabled.bb?z.lower:[]);$('indicatorInfo').textContent=`RSI(14): ${z.rsi.toFixed(2)} • MACD: ${z.macd.toFixed(6)} • Signal: ${z.signal.toFixed(6)} • EMA20: ${fmt(z.ema.at(-1).value)}`;$('analysis').textContent=z.rsi<30?'RSI در محدوده اشباع فروش است؛ منتظر تأیید برگشت و حجم باشید.':z.rsi>70?'RSI در محدوده اشباع خرید است؛ احتمال اصلاح را بررسی کنید.':z.macd>z.signal?'مومنتوم MACD مثبت است؛ روند را با حمایت و حجم تأیید کنید.':'مومنتوم MACD ضعیف/منفی است؛ از ورود عجولانه پرهیز کنید.';chart.timeScale().fitContent();checkAlerts(z.last)}catch(e){$('indicatorInfo').textContent='دریافت کندل ناموفق بود. ممکن است این جفت‌ارز در Binance Spot موجود نباشد یا محدودیت API فعال شده باشد.'}}
-$('search').oninput=renderList;$('interval').onchange=loadCandles;$('refresh').onclick=()=>selectCoin(selected);$('fit').onclick=()=>chart&&chart.timeScale().fitContent();document.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{let k=b.dataset.ind;enabled[k]=!enabled[k];b.classList.toggle('active',enabled[k]);if(bars.length){let z=calc();emaSeries.setData(enabled.ema?z.ema:[]);smaSeries.setData(enabled.sma?z.sma:[]);bbU.setData(enabled.bb?z.upper:[]);bbL.setData(enabled.bb?z.lower:[]);volSeries.setData(enabled.volume?bars.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'#1e997b88':'#bd4b6088'})):[]);renderSubcharts(z);$('indicatorInfo').textContent=`RSI(14): ${z.rsi.toFixed(2)} • MACD: ${z.macd.toFixed(6)} • Signal: ${z.signal.toFixed(6)}`}});document.querySelectorAll('[data-draw]').forEach(b=>b.onclick=()=>{drawMode=b.dataset.draw;document.querySelectorAll('[data-draw]').forEach(x=>x.classList.toggle('active',x===b));drawStart=null});$('resetDraw').onclick=()=>{drawings.forEach(x=>chart.removeSeries(x));drawings=[];toast('ترسیم‌های خط روند پاک شدند')};
-$('addCoin').onclick=()=>{let s=$('customSymbol').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s)return;if(!market.some(x=>x.symbol===s)){custom.push(s);localStorage.setItem('ca_custom',JSON.stringify(custom));market.push({symbol:s,name:s})}$('customSymbol').value='';renderList();selectCoin(s);toast(s+' به فهرست اضافه شد')};
-function renderAlerts(){$('alertList').innerHTML=alerts.length?alerts.map((a,i)=>`<div class="field">${a.symbol} ${a.type==='above'?'≥':'≤'} $${a.price} <button data-del="${i}">حذف</button></div>`).join(''):'هشداری ثبت نشده است.';document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{alerts.splice(+b.dataset.del,1);localStorage.setItem('ca_alerts',JSON.stringify(alerts));renderAlerts()})}
-$('saveAlert').onclick=()=>{let p=Number($('alertPrice').value);if(!(p>0))return toast('قیمت معتبر وارد کنید');alerts.push({symbol:selected,type:$('alertType').value,price:p,done:false});localStorage.setItem('ca_alerts',JSON.stringify(alerts));$('alertPrice').value='';renderAlerts();toast('هشدار ذخیره شد')};
-async function checkAlerts(price){let changed=false;for(let a of alerts){if(a.symbol===selected&&!a.done&&((a.type==='above'&&price>=a.price)||(a.type==='below'&&price<=a.price))){a.done=true;changed=true;let msg=`هشدار ${a.symbol}: قیمت به ${fmt(price)} رسید`;toast(msg);if('Notification'in window&&Notification.permission==='granted')new Notification('CryptoAlert',{body:msg})}}if(changed){localStorage.setItem('ca_alerts',JSON.stringify(alerts));renderAlerts()}}
-if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();renderAlerts();loadMarket();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});$('installBtn').onclick=async()=>{if(deferred){deferred.prompt();deferred=null}else toast('از منوی مرورگر گزینه Add to Home screen را بزنید')};
-</script></body></html>
+const defaults=[
+["BTC","Bitcoin"],["ETH","Ethereum"],["USDT","Tether"],
+["BNB","BNB"],["XRP","XRP"],["SOL","Solana"],
+["USDC","USDC"],["TRX","TRON"],["DOGE","Dogecoin"],
+["ADA","Cardano"],["BCH","Bitcoin Cash"],["LINK","Chainlink"],
+["AVAX","Avalanche"],["XLM","Stellar"],["SUI","Sui"],
+["SHIB","Shiba Inu"],["TON","Toncoin"],["DOT","Polkadot"],
+["LEO","UNUS SED LEO"],["UNI","Uniswap"],
+["PUMP","Pump.fun"],["TAO","Bittensor"],["FET","Artificial Superintelligence"],
+["ALGO","Algorand"],["WLD","Worldcoin"]
+];
+
+let coins=JSON.parse(localStorage.getItem("ca_coins")||"null")||defaults.map(x=>({symbol:x[0],name:x[1]}));
+let selected="BTC", prices={}, candles=[];
+let chart=null,candleSeries=null,indicatorSeries=[];
+let rsiChart=null,macdChart=null;
+
+function saveCoins(){
+ localStorage.setItem("ca_coins",JSON.stringify(coins));
+}
+
+function fmt(n){
+ if(n===undefined||n===null||!isFinite(n))return "--";
+ return n.toLocaleString("en-US",{maximumFractionDigits:8});
+}
+
+async function loadPrices(){
+ const status=document.getElementById("priceStatus");
+ status.textContent="در حال دریافت قیمت‌ها...";
+ try{
+  const r=await fetch("https://api.binance.com/api/v3/ticker/24hr");
+  if(!r.ok)throw Error("Binance unavailable");
+  const data=await r.json();
+  prices={};
+  data.forEach(x=>{
+   if(x.symbol.endsWith("USDT")){
+    prices[x.symbol.slice(0,-4)]={
+     price:+x.lastPrice,change:+x.priceChangePercent,volume:+x.quoteVolume
+    };
+   }
+  });
+  renderCoins();
+  status.textContent="قیمت‌ها بروزرسانی شد.";
+ }catch(e){
+  status.textContent="دریافت قیمت ناموفق بود؛ اتصال اینترنت یا دسترسی API را بررسی کن.";
+ }
+}
+
+function renderCoins(){
+ const q=document.getElementById("search").value.toUpperCase();
+ const list=document.getElementById("coinList");
+ list.innerHTML="";
+ coins.filter(c=>(c.symbol+c.name).toUpperCase().includes(q)).forEach(c=>{
+  const p=prices[c.symbol];
+  const tr=document.createElement("tr");
+  tr.innerHTML=`
+  <td><b>${c.symbol}</b><br><small>${c.name}</small></td>
+  <td>${p?"$"+fmt(p.price):"--"}</td>
+  <td class="${p?(p.change>=0?"up":"down"):""}">${p?fmt(p.change)+"%":"--"}</td>
+  <td>${p?"$"+fmt(p.volume):"--"}</td>`;
+  tr.onclick=()=>selectCoin(c.symbol);
+  list.appendChild(tr);
+ });
+ if(!list.children.length)list.innerHTML='<tr><td colspan="4">ارزی پیدا نشد.</td></tr>';
+}
+
+function addCoin(){
+ const symbol=document.getElementById("coinSymbol").value.trim().toUpperCase();
+ const name=document.getElementById("coinName").value.trim()||symbol;
+ if(!/^[A-Z0-9]{2,15}$/.test(symbol)){alert("نماد معتبر وارد کن.");return;}
+ if(coins.some(c=>c.symbol===symbol)){alert("این ارز قبلاً اضافه شده.");return;}
+ coins.push({symbol,name});
+ saveCoins();
+ document.getElementById("coinSymbol").value="";
+ document.getElementById("coinName").value="";
+ renderCoins();
+ alert("ارز اضافه شد.");
+}
+
+function selectCoin(s){
+ selected=s;
+ document.getElementById("chartTitle").textContent="نمودار "+s;
+ loadChart();
+}
+
+function createChart(id,height){
+ const el=document.getElementById(id);
+ return LightweightCharts.createChart(el,{
+  width:el.clientWidth,height,
+  layout:{background:{color:"#111c2e"},textColor:"#c8d5e8"},
+  grid:{vertLines:{color:"#26354c"},horzLines:{color:"#26354c"}},
+  rightPriceScale:{borderColor:"#344761"},
+  timeScale:{borderColor:"#344761",timeVisible:true},
+  crosshair:{mode:1}
+ });
+}
+
+function initCharts(){
+ chart=createChart("chart",360);
+ candleSeries=chart.addCandlestickSeries({
+  upColor:"#26a69a",downColor:"#ef5350",
+  borderUpColor:"#26a69a",borderDownColor:"#ef5350",
+  wickUpColor:"#26a69a",wickDownColor:"#ef5350"
+ });
+ rsiChart=createChart("rsiChart",120);
+ macdChart=createChart("macdChart",120);
+ window.addEventListener("resize",()=>{
+  chart.applyOptions({width:document.getElementById("chart").clientWidth});
+  rsiChart.applyOptions({width:document.getElementById("rsiChart").clientWidth});
+  macdChart.applyOptions({width:document.getElementById("macdChart").clientWidth});
+ });
+}
+
+async function loadChart(){
+ if(!chart)initCharts();
+ const tf=document.getElementById("timeframe").value;
+ const status=document.getElementById("chartStatus");
+ status.textContent="در حال دریافت کندل‌ها...";
+ try{
+  const url=`https://api.binance.com/api/v3/klines?symbol=${selected}USDT&interval=${tf}&limit=300`;
+  const r=await fetch(url);
+  if(!r.ok)throw Error("No trading pair");
+  const data=await r.json();
+  candles=data.map(x=>({
+   time:x[0]/1000,open:+x[1],high:+x[2],
+   low:+x[3],close:+x[4],volume:+x[5]
+  }));
+  candleSeries.setData(candles);
+  chart.timeScale().fitContent();
+  drawIndicators();
+  drawRSI();
+  drawMACD();
+  status.textContent="نمودار با موفقیت بارگذاری شد.";
+ }catch(e){
+  status.textContent="برای این ارز جفت معاملاتی USDT پیدا نشد یا API در دسترس نیست.";
+  candleSeries.setData([]);
+ }
+}
+
+function sma(values,period){
+ return values.map((v,i)=>{
+  if(i<period-1)return null;
+  return values.slice(i-period+1,i+1).reduce((a,b)=>a+b,0)/period;
+ });
+}
+
+function ema(values,period){
+ let result=[],k=2/(period+1),prev=null;
+ values.forEach((v,i)=>{
+  prev=prev===null?v:v*k+prev*(1-k);
+  result.push(prev);
+ });
+ return result;
+}
+
+function drawIndicators(){
+ if(!chart||!candles.length)return;
+ indicatorSeries.forEach(s=>chart.removeSeries(s));
+ indicatorSeries=[];
+ const closes=candles.map(c=>c.close);
+ const type=document.getElementById("indicator").value;
+ function addLine(values,color){
+  const s=chart.addLineSeries({color,lineWidth:2,priceLineVisible:false});
+  s.setData(values.map((v,i)=>v===null?null:({time:candles[i].time,value:v})).filter(Boolean));
+  indicatorSeries.push(s);
+ }
+ if(type==="ema")addLine(ema(closes,20),"#ffca58");
+ if(type==="sma")addLine(sma(closes,50),"#52a8ff");
+ if(type==="bb"){
+  const mid=sma(closes,20);
+  const upper=[],lower=[];
+  closes.forEach((v,i)=>{
+   if(i<19){upper.push(null);lower.push(null);return;}
+   const slice=closes.slice(i-19,i+1);
+   const avg=mid[i];
+   const sd=Math.sqrt(slice.reduce((a,b)=>a+(b-avg)**2,0)/20);
+   upper.push(avg+2*sd);lower.push(avg-2*sd);
+  });
+  addLine(upper,"#52a8ff");addLine(mid,"#ffca58");addLine(lower,"#52a8ff");
+ }
+}
+
+function calcRSI(values,period=14){
+ let out=Array(values.length).fill(null),gain=0,loss=0;
+ for(let i=1;i<=period;i++){
+  const d=values[i]-values[i-1];
+  if(d>0)gain+=d;else loss-=d;
+ }
+ let ag=gain/period,al=loss/period;
+ out[period]=al===0?100:100-100/(1+ag/al);
+ for(let i=period+1;i<values.length;i++){
+  const d=values[i]-values[i-1];
+  ag=(ag*(period-1)+Math.max(d,0))/period;
+  al=(al*(period-1)+Math.max(-d,0))/period;
+  out[i]=al===0?100:100-100/(1+ag/al);
+ }
+ return out;
+}
+
+function drawRSI(){
+ if(!rsiChart||!candles.length)return;
+ rsiChart.removeSeries(rsiChart._series);
+ const vals=calcRSI(candles.map(c=>c.close));
+ const s=rsiChart.addLineSeries({color:"#bd8cff",lineWidth:2});
+ s.setData(vals.map((v,i)=>v===null?null:{time:candles[i].time,value:v}).filter(Boolean));
+ rsiChart._series=s;
+ rsiChart.timeScale().fitContent();
+ const last=vals.filter(v=>v!==null).at(-1);
+ document.getElementById("rsiValue").textContent="RSI: "+fmt(last)+(last>70?" | محدوده اشباع خرید":last<30?" | محدوده اشباع فروش":" | محدوده میانی");
+}
+
+function drawMACD(){
+ if(!macdChart||!candles.length)return;
+ if(macdChart._series)macdChart.removeSeries(macdChart._series);
+ const closes=candles.map(c=>c.close);
+ const e12=ema(closes,12),e26=ema(closes,26);
+ const macd=e12.map((v,i)=>v-e26[i]);
+ const signal=ema(macd,9);
+ const s=macdChart.addLineSeries({color:"#52a8ff",lineWidth:2});
+ s.setData(candles.map((c,i)=>({time:c.time,value:macd[i]})));
+ macdChart._series=s;
+ macdChart.timeScale().fitContent();
+ document.getElementById("macdValue").textContent="MACD: "+fmt(macd.at(-1))+" | Signal: "+fmt(signal.at(-1));
+}
+
+let alerts=JSON.parse(localStorage.getItem("ca_alerts")||"[]");
+function addAlert(){
+ const price=+document.getElementById("alertPrice").value;
+ if(!price||price<=0){alert("قیمت معتبر وارد کن.");return;}
+ alerts.push({symbol:selected,price,type:document.getElementById("alertType").value,done:false});
+ localStorage.setItem("ca_alerts",JSON.stringify(alerts));
+ showAlerts();
+}
+function showAlerts(){
+ document.getElementById("alertList").innerHTML=alerts.map((a,i)=>
+ `<div style="padding:7px;border-bottom:1px solid #26354c">${a.symbol} | ${a.type==="above"?"بالای":"پایین"} $${fmt(a.price)} | ${a.done?"فعال‌شده": "فعال"} <button onclick="removeAlert(${i})">حذف</button></div>`
+ ).join("")||"هشداری ثبت نشده است.";
+}
+function removeAlert(i){
+ alerts.splice(i,1);
+ localStorage.setItem("ca_alerts",JSON.stringify(alerts));
+ showAlerts();
+}
+function checkAlerts(){
+ alerts.forEach(a=>{
+  const p=prices[a.symbol];
+  if(!p||a.done)return;
+  if((a.type==="above"&&p.price>=a.price)||(a.type==="below"&&p.price<=a.price)){
+   a.done=true;
+   alert("هشدار قیمت "+a.symbol+" فعال شد!");
+  }
+ });
+ localStorage.setItem("ca_alerts",JSON.stringify(alerts));
+ showAlerts();
+}
+async function refresh(){
+ await loadPrices();
+ checkAlerts();
+}
+showAlerts();
+loadPrices();
+setInterval(refresh,30000);
+</script>
+</body>
+</html>
