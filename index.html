@@ -589,5 +589,266 @@ async function start(){
 start();
 setInterval(loadPrices,60000);
 </script>
+ 
+<script>
+/* CryptoAlert Pro - Professional Analysis Add-on */
+(function(){
+"use strict";
+
+const style=document.createElement("style");
+style.textContent=`
+#caProPanel{background:#111c2e;border:1px solid #344761;border-radius:13px;padding:14px;margin:14px 0;color:#e8edf7}
+#caProPanel h2{color:#42d6a4;font-size:16px;margin:0 0 12px}
+#caProPanel .caRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#caProPanel input,#caProPanel button{padding:10px;border-radius:8px;border:1px solid #344761;background:#1b2a40;color:white;font-size:13px}
+#caProPanel button{background:#087e68;border:0}
+#caProPanel .caResult{background:#1b2a40;border-radius:9px;padding:12px;margin-top:10px;line-height:2;font-size:13px}
+#caProPanel .caMuted{font-size:11px;color:#91a5c1;line-height:1.8}
+#caProPanel .caBuy{color:#39d69c;font-weight:bold}
+#caProPanel .caSell{color:#ff667a;font-weight:bold}
+`;
+document.head.appendChild(style);
+
+const panel=document.createElement("section");
+panel.id="caProPanel";
+panel.innerHTML=`
+<h2>ابزارهای حرفه‌ای تحلیل نمودار</h2>
+<div class="caRow">
+<button id="caTrend">رسم خط روند</button>
+<button id="caCancel">لغو رسم</button>
+<button id="caClear">پاک‌کردن خطوط</button>
+</div>
+<div id="caDrawStatus" class="caMuted">برای رسم خط روند، دکمه را بزن و سپس دو نقطه روی نمودار انتخاب کن.</div>
+<hr style="border-color:#293950;margin:14px 0">
+<h2>حمایت و مقاومت دستی</h2>
+<div class="caRow">
+<input id="caLevelPrice" type="number" step="any" placeholder="قیمت سطح">
+<button id="caSupport">ثبت حمایت</button>
+<button id="caResistance">ثبت مقاومت</button>
+</div>
+<div class="caRow">
+<button id="caAutoLevels">تشخیص خودکار حمایت و مقاومت</button>
+</div>
+<div id="caLevelStatus" class="caMuted">سطوح روی نمودار نمایش داده می‌شوند.</div>
+<hr style="border-color:#293950;margin:14px 0">
+<h2>تحلیل هوشمند بازار</h2>
+<div class="caRow">
+<button id="caAnalyze">تحلیل ارز انتخاب‌شده</button>
+</div>
+<div id="caSignal" class="caResult">برای دریافت تحلیل، دکمه را بزن.</div>
+<p class="caMuted">این تحلیل الگوریتمی و آموزشی است؛ سیگنال قطعی یا تضمین سود نیست. قبل از معامله، مدیریت ریسک را رعایت کن.</p>
+`;
+document.querySelector("footer").before(panel);
+
+let caDrawing=false;
+let caFirstPoint=null;
+let caTrendSeries=[];
+let caPriceLines=[];
+let caClickReady=false;
+
+function caClearLines(){
+ if(typeof chart!=="undefined" && chart){
+  caTrendSeries.forEach(s=>{try{chart.removeSeries(s)}catch(e){}});
+ }
+ caTrendSeries=[];
+ if(typeof candleSeries!=="undefined" && candleSeries){
+  caPriceLines.forEach(p=>{try{candleSeries.removePriceLine(p)}catch(e){}});
+ }
+ caPriceLines=[];
+}
+
+function caAddLevel(price,color,title){
+ if(!Number.isFinite(price)||price<=0||!candleSeries)return;
+ const line=candleSeries.createPriceLine({
+  price:price,
+  color:color,
+  lineWidth:2,
+  lineStyle:2,
+  axisLabelVisible:true,
+  title:title
+ });
+ caPriceLines.push(line);
+}
+
+function caEnableDrawing(){
+ if(caClickReady||!chart)return;
+ chart.subscribeClick(param=>{
+  if(!caDrawing||!param||!param.time||!param.seriesData)return;
+  const candle=param.seriesData.get(candleSeries);
+  if(!candle)return;
+  const point={time:param.time,value:candle.close};
+  if(!caFirstPoint){
+   caFirstPoint=point;
+   document.getElementById("caDrawStatus").textContent="نقطه اول ثبت شد؛ نقطه دوم را انتخاب کن.";
+   return;
+  }
+  const points=[caFirstPoint,point].sort((a,b)=>a.time-b.time);
+  const line=chart.addLineSeries({
+   color:"#42d6a4",
+   lineWidth:3,
+   priceLineVisible:false,
+   lastValueVisible:false
+  });
+  line.setData(points);
+  caTrendSeries.push(line);
+  caDrawing=false;
+  caFirstPoint=null;
+  document.getElementById("caDrawStatus").textContent="خط روند رسم شد.";
+ });
+ caClickReady=true;
+}
+
+document.getElementById("caTrend").onclick=()=>{
+ if(!candles||candles.length<2){
+  alert("ابتدا نمودار را بارگذاری کن.");
+  return;
+ }
+ caEnableDrawing();
+ caDrawing=true;
+ caFirstPoint=null;
+ document.getElementById("caDrawStatus").textContent="دو نقطه روی نمودار انتخاب کن.";
+};
+
+document.getElementById("caCancel").onclick=()=>{
+ caDrawing=false;
+ caFirstPoint=null;
+ document.getElementById("caDrawStatus").textContent="رسم لغو شد.";
+};
+
+document.getElementById("caClear").onclick=()=>{
+ caClearLines();
+ caDrawing=false;
+ caFirstPoint=null;
+ document.getElementById("caDrawStatus").textContent="خطوط رسم‌شده و سطوح پاک شدند.";
+ document.getElementById("caLevelStatus").textContent="سطوح پاک شدند.";
+};
+
+document.getElementById("caSupport").onclick=()=>{
+ const p=Number(document.getElementById("caLevelPrice").value);
+ if(!p){alert("قیمت معتبر وارد کن.");return;}
+ caAddLevel(p,"#39d69c","حمایت");
+ document.getElementById("caLevelStatus").textContent="سطح حمایت ثبت شد: "+p;
+};
+
+document.getElementById("caResistance").onclick=()=>{
+ const p=Number(document.getElementById("caLevelPrice").value);
+ if(!p){alert("قیمت معتبر وارد کن.");return;}
+ caAddLevel(p,"#ff667a","مقاومت");
+ document.getElementById("caLevelStatus").textContent="سطح مقاومت ثبت شد: "+p;
+};
+
+document.getElementById("caAutoLevels").onclick=()=>{
+ if(!candles||candles.length<30){
+  alert("برای تشخیص سطوح، ابتدا نمودار را بارگذاری کن.");
+  return;
+ }
+ const recent=candles.slice(-120);
+ const highs=[],lows=[];
+ for(let i=2;i<recent.length-2;i++){
+  if(recent[i].high>recent[i-1].high &&
+     recent[i].high>recent[i-2].high &&
+     recent[i].high>recent[i+1].high &&
+     recent[i].high>recent[i+2].high) highs.push(recent[i].high);
+  if(recent[i].low<recent[i-1].low &&
+     recent[i].low<recent[i-2].low &&
+     recent[i].low<recent[i+1].low &&
+     recent[i].low<recent[i+2].low) lows.push(recent[i].low);
+ }
+ const last=recent[recent.length-1].close;
+ const nearest=(arr)=>arr
+  .filter(x=>Number.isFinite(x))
+  .sort((a,b)=>Math.abs(a-last)-Math.abs(b-last))
+  .slice(0,3);
+ const supports=nearest(lows.filter(x=>x<last));
+ const resistances=nearest(highs.filter(x=>x>last));
+ supports.forEach(x=>caAddLevel(x,"#39d69c","حمایت خودکار"));
+ resistances.forEach(x=>caAddLevel(x,"#ff667a","مقاومت خودکار"));
+ document.getElementById("caLevelStatus").textContent=
+  "حمایت‌های شناسایی‌شده: "+supports.length+
+  " | مقاومت‌های شناسایی‌شده: "+resistances.length+
+  " | این سطوح تقریبی هستند.";
+};
+
+function caATR(data,period=14){
+ const tr=[];
+ for(let i=1;i<data.length;i++){
+  const c=data[i],p=data[i-1];
+  tr.push(Math.max(
+   c.high-c.low,
+   Math.abs(c.high-p.close),
+   Math.abs(c.low-p.close)
+  ));
+ }
+ if(tr.length<period)return null;
+ return tr.slice(-period).reduce((a,b)=>a+b,0)/period;
+}
+
+document.getElementById("caAnalyze").onclick=()=>{
+ if(!candles||candles.length<60){
+  document.getElementById("caSignal").textContent=
+   "داده کافی نیست؛ نمودار را بارگذاری کن.";
+  return;
+ }
+ const close=candles.map(c=>c.close);
+ const last=close[close.length-1];
+ const e20=ema(close,20);
+ const e50=ema(close,50);
+ const rsi=calcRSI(close);
+ const r= rsi[rsi.length-1];
+ const m12=ema(close,12);
+ const m26=ema(close,26);
+ const mac=m12.map((v,i)=>v-m26[i]);
+ const sig=ema(mac,9);
+ const macdUp=mac.at(-1)>sig.at(-1);
+ const trendUp=e20.at(-1)>e50.at(-1);
+ const above20=last>e20.at(-1);
+ const atr=caATR(candles);
+ let score=50;
+ if(trendUp)score+=20;else score-=20;
+ if(above20)score+=10;else score-=10;
+ if(macdUp)score+=15;else score-=15;
+ if(r>50&&r<70)score+=10;
+ else if(r<30)score+=5;
+ else if(r>=70)score-=10;
+ else if(r<50)score-=5;
+ score=Math.max(0,Math.min(100,score));
+ let signal="انتظار";
+ let cls="";
+ if(score>=70){signal="تمایل صعودی";cls="caBuy";}
+ if(score<=30){signal="تمایل نزولی";cls="caSell";}
+ let sl="--",tp1="--",tp2="--";
+ if(atr){
+  sl=(last-atr*1.5);
+  tp1=(last+atr*2);
+  tp2=(last+atr*3);
+  if(score<=30){
+   sl=last+atr*1.5;
+   tp1=last-atr*2;
+   tp2=last-atr*3;
+  }
+  sl=sl.toPrecision(8);
+  tp1=tp1.toPrecision(8);
+  tp2=tp2.toPrecision(8);
+ }
+ document.getElementById("caSignal").innerHTML=`
+ <div>ارز: <b>${selected}</b></div>
+ <div>نتیجه: <b class="${cls}">${signal}</b></div>
+ <div>امتیاز الگوریتم: <b>${score} از ۱۰۰</b></div>
+ <div>قیمت فعلی نمودار: ${last}</div>
+ <div>RSI: ${Number(r).toFixed(2)}</div>
+ <div>EMA20: ${e20.at(-1).toPrecision(8)}</div>
+ <div>EMA50: ${e50.at(-1).toPrecision(8)}</div>
+ <div>MACD: ${macdUp?"صعودی":"نزولی"}</div>
+ <hr style="border-color:#344761">
+ <div>حد ضرر تخمینی: ${sl}</div>
+ <div>هدف اول تخمینی: ${tp1}</div>
+ <div>هدف دوم تخمینی: ${tp2}</div>
+ `;
+};
+
+})();
+</script>
+</body>
+
 </body>
 </html>
